@@ -1,12 +1,8 @@
 import pytest
 
-from OCP.gp import gp_Pnt
-from OCP.collections import (
-    Array1_gp_Pnt as TColgp_Array1OfPnt,
-    Array1_double as TColStd_Array1OfReal,
-    Array1_int as TColStd_Array1OfInteger,
-)
-from OCP.Geom import Geom_BSplineCurve, Geom_BSplineSurface
+from nanocct.Geom import Geom_BSplineCurve, Geom_BSplineSurface
+from nanocct.gp import gp_Pnt
+from nanocct.NCollection import NCollection_Array1
 
 from ocp_gordon.internal.curves_to_surface import CurvesToSurface, clamp_bspline
 
@@ -15,11 +11,11 @@ from ocp_gordon.internal.curves_to_surface import CurvesToSurface, clamp_bspline
 @pytest.fixture
 def create_test_bspline_curve():
     def _create_test_bspline_curve(poles_data, degree, periodic=False):
-        poles = TColgp_Array1OfPnt(1, len(poles_data))
+        poles = NCollection_Array1[gp_Pnt](1, len(poles_data))
         for i, p_data in enumerate(poles_data, 1):
             poles.SetValue(i, gp_Pnt(p_data[0], p_data[1], p_data[2]))
 
-        num_poles = len(poles_data)  # This is the number of poles for the OCP object
+        num_poles = len(poles_data)  # This is the number of poles for the nanocct object
 
         if periodic:
             # For periodic B-splines, the knot vector is typically uniform
@@ -27,8 +23,8 @@ def create_test_bspline_curve():
             # For a periodic curve, the number of knots is num_poles + 1.
             # The knot values are uniform.
             num_knots_periodic = num_poles + 1
-            knots_array = TColStd_Array1OfReal(1, num_knots_periodic)
-            mults_array = TColStd_Array1OfInteger(1, num_knots_periodic)
+            knots_array = NCollection_Array1[float](1, num_knots_periodic)
+            mults_array = NCollection_Array1[int](1, num_knots_periodic)
 
             for i in range(1, num_knots_periodic + 1):
                 knots_array.SetValue(i, float(i - 1))
@@ -46,8 +42,8 @@ def create_test_bspline_curve():
             num_internal_knots = num_poles - degree - 1
             num_unique_knots = num_internal_knots + 2
 
-            final_knots = TColStd_Array1OfReal(1, num_unique_knots)
-            final_mults = TColStd_Array1OfInteger(1, num_unique_knots)
+            final_knots = NCollection_Array1[float](1, num_unique_knots)
+            final_mults = NCollection_Array1[int](1, num_unique_knots)
 
             # First knot (clamped start)
             final_knots.SetValue(1, 0.0)
@@ -231,7 +227,7 @@ def test_curves_to_surface_closed_continuity(create_test_bspline_curve):
 
     assert isinstance(surface, Geom_BSplineSurface)
     # Further assertions could check for C2 continuity at the seam,
-    # but this is complex to verify purely from OCP object properties.
+    # but this is complex to verify purely from nanocct object properties.
     # We can at least check if the surface was created without error.
 
 

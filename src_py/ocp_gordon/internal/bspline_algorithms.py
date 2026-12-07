@@ -11,29 +11,24 @@ import enum  # Import enum module
 import math
 
 import numpy as np
-from OCP.BSplCLib import BSplCLib
-from OCP.Geom import (
+from nanocct.BSplCLib import BSplCLib
+from nanocct.Geom import (
     Geom_BSplineCurve,
     Geom_BSplineSurface,
     Geom_Curve,
     Geom_TrimmedCurve,
 )
-from OCP.Geom2dAPI import Geom2dAPI_Interpolate, Geom2dAPI_ProjectPointOnCurve
-from OCP.GeomAbs import GeomAbs_C2
-from OCP.GeomConvert import GeomConvert, GeomConvert_ApproxCurve
-from OCP.gp import gp_Pnt, gp_Pnt2d
-from OCP.math import math_Matrix
-from OCP.Precision import Precision
-from OCP.collections import (
-    Array1_gp_Pnt,
-    Array2_gp_Pnt,
-    HArray1_gp_Pnt,
-    HArray1_gp_Pnt2d,
-    Array1_int,
-    Array1_double,
-    HArray1_int,
-    HArray1_double,
+from nanocct.Geom2dAPI import Geom2dAPI_Interpolate, Geom2dAPI_ProjectPointOnCurve
+from nanocct.GeomAbs import GeomAbs_C2
+from nanocct.GeomConvert import GeomConvert, GeomConvert_ApproxCurve
+from nanocct.gp import gp_Pnt, gp_Pnt2d
+from nanocct.math import math_Matrix
+from nanocct.NCollection import (
+    NCollection_Array1,
+    NCollection_Array2,
+    NCollection_HArray1,
 )
+from nanocct.Precision import Precision
 
 from .approx_result import ApproxResult
 from .error import ErrorCode, error  # Import ErrorCode
@@ -133,7 +128,7 @@ class BSplineAlgorithms:
         return result
 
     @staticmethod
-    def is_u_dir_closed(points: Array2_gp_Pnt, tolerance: float) -> bool:
+    def is_u_dir_closed(points: NCollection_Array2[gp_Pnt], tolerance: float) -> bool:
         u_dir_closed = True
         ulo = points.LowerRow()
         uhi = points.UpperRow()
@@ -147,7 +142,7 @@ class BSplineAlgorithms:
         return u_dir_closed
 
     @staticmethod
-    def is_v_dir_closed(points: Array2_gp_Pnt, tolerance: float) -> bool:
+    def is_v_dir_closed(points: NCollection_Array2[gp_Pnt], tolerance: float) -> bool:
         v_dir_closed = True
         vlo = points.LowerCol()
         vhi = points.UpperCol()
@@ -224,7 +219,7 @@ class BSplineAlgorithms:
 
     @staticmethod
     def compute_params_bspline_curve(
-        points: HArray1_gp_Pnt, alpha: float = 0.5
+        points: NCollection_HArray1[gp_Pnt], alpha: float = 0.5
     ) -> list[float]:
         """
         Computes parameters of a B-spline curve at given points.
@@ -245,7 +240,7 @@ class BSplineAlgorithms:
         total_length = 0.0
 
         # Convert handle array to regular array for access
-            # HArray1_gp_Pnt is a handle, need to access the underlying array.
+            # NCollection_HArray1[gp_Pnt] is a handle, need to access the underlying array.
         for i in range(1, n_points):
             p1 = points(i)
             p2 = points(i + 1)
@@ -395,7 +390,7 @@ class BSplineAlgorithms:
                 result.append(clone_bspline(curve))
             else:
                 # Convert generic curve to B-spline
-                # This would use OCP conversion methods
+                # This would use OCCT conversion methods
                 bspline = BSplineAlgorithms._convert_to_bspline(curve)
                 result.append(bspline)
         return result
@@ -454,7 +449,7 @@ class BSplineAlgorithms:
         return max_scale if max_scale > 0 else 1.0
 
     @staticmethod
-    def _scale_array2_of_pnt(points: Array2_gp_Pnt) -> float:
+    def _scale_array2_of_pnt(points: NCollection_Array2[gp_Pnt]) -> float:
         """
         Returns the scale of the point matrix.
         Matches the C++ scale(const TColgp_Array2OfPnt& points) function.
@@ -468,7 +463,7 @@ class BSplineAlgorithms:
         return the_scale
 
     @staticmethod
-    def _scale_array1_of_pnt(points: Array1_gp_Pnt) -> float:
+    def _scale_array1_of_pnt(points: NCollection_Array1[gp_Pnt]) -> float:
         """
         Returns the scale of the point list by searching for the largest distance between two points.
         Matches the C++ scale(const TColgp_Array1OfPnt& points) function.
@@ -487,8 +482,8 @@ class BSplineAlgorithms:
         obj: (
             Geom_BSplineCurve
             | list[Geom_BSplineCurve]
-            | Array2_gp_Pnt
-            | Array1_gp_Pnt
+            | NCollection_Array2[gp_Pnt]
+            | NCollection_Array1[gp_Pnt]
         ),
     ) -> float:
         """
@@ -499,9 +494,9 @@ class BSplineAlgorithms:
             return BSplineAlgorithms._scale_curve(obj)
         elif isinstance(obj, list):  # Assuming list of Geom_BSplineCurve
             return BSplineAlgorithms._scale_curve_list(obj)
-        elif isinstance(obj, Array2_gp_Pnt):
+        elif isinstance(obj, NCollection_Array2[gp_Pnt]):
             return BSplineAlgorithms._scale_array2_of_pnt(obj)
-        elif isinstance(obj, Array1_gp_Pnt):
+        elif isinstance(obj, NCollection_Array1[gp_Pnt]):
             return BSplineAlgorithms._scale_array1_of_pnt(obj)
         else:
             raise TypeError("Unsupported type for scale function")
@@ -628,14 +623,14 @@ class BSplineAlgorithms:
             raise error("parameter sizes dont match")
 
         # create a B-spline as a function for reparametrization
-        old_parameters_pnts = HArray1_gp_Pnt2d(1, len(old_parameters))
+        old_parameters_pnts = NCollection_HArray1[gp_Pnt2d](1, len(old_parameters))
         for parameter_idx in range(len(old_parameters)):
             occIdx = parameter_idx + 1
             old_parameters_pnts.SetValue(
                 occIdx, gp_Pnt2d(old_parameters[parameter_idx], 0)
             )
 
-        # Convert new_parameters (List[float]) to Array1_double.
+        # Convert new_parameters (List[float]) to NCollection_Array1[float].
         new_parameters_array = BSplineAlgorithms.to_array(new_parameters)
 
         # Correct order of arguments: old_parameters_pnts, PeriodicFlag, new_parameters_array
@@ -681,7 +676,7 @@ class BSplineAlgorithms:
         for kink in kinks:
             bisect.insort_left(parameters, kink)
 
-        points = HArray1_gp_Pnt(1, len(parameters))
+        points = NCollection_HArray1[gp_Pnt](1, len(parameters))
         for i in range(1, len(parameters) + 1):
             oldParameter = reparametrizing_spline.Value(parameters[i - 1]).X()
             points.SetValue(i, spline.Value(oldParameter))
@@ -745,7 +740,7 @@ class BSplineAlgorithms:
 
         # Get current knots
         n_knots = spline.NbKnots()
-        knots_array = Array1_double(1, n_knots)
+        knots_array = NCollection_Array1[float](1, n_knots)
         for i in range(1, n_knots + 1):
             old_knot = spline.Knot(i)
             new_knot = a * old_knot + b
@@ -753,14 +748,14 @@ class BSplineAlgorithms:
 
         # Create new spline with transformed knots
         n_poles = spline.NbPoles()
-        poles = Array1_gp_Pnt(1, n_poles)
-        weights = Array1_double(1, n_poles)
+        poles = NCollection_Array1[gp_Pnt](1, n_poles)
+        weights = NCollection_Array1[float](1, n_poles)
 
         for i in range(1, n_poles + 1):
             poles.SetValue(i, spline.Pole(i))
             weights.SetValue(i, spline.Weight(i))
 
-        mult_array = Array1_int(1, n_knots)
+        mult_array = NCollection_Array1[int](1, n_knots)
         for i in range(1, n_knots + 1):
             mult_array.SetValue(i, spline.Multiplicity(i))
 
@@ -912,8 +907,8 @@ class BSplineAlgorithms:
     @staticmethod
     def bspline_basis_mat(
         degree: int,
-        knots: Array1_double,
-        params: Array1_double,
+        knots: NCollection_Array1[float],
+        params: NCollection_Array1[float],
         deriv_order: int = 0,
     ) -> np.ndarray:
         """
@@ -943,9 +938,7 @@ class BSplineAlgorithms:
             span_idx, _ = BSplCLib.LocateParameter_s(
                 degree, knots, param_val, False, degree + 1, knots.Length() - degree
             )
-            BSplCLib.EvalBsplineBasis_s(
-                deriv_order, degree + 1, knots, param_val, int(), bspl_basis
-            )
+            BSplCLib.EvalBsplineBasis_s(deriv_order, degree + 1, knots, param_val, bspl_basis)
             for j in range(degree + 1):
                 col_idx = span_idx - degree - 1 + j
                 if 0 <= col_idx < n_cp:  # Ensure index is within bounds
@@ -956,7 +949,7 @@ class BSplineAlgorithms:
         return basis_mat
 
     @staticmethod
-    def max_distance_of_bounding_box(points: Array1_gp_Pnt) -> float:
+    def max_distance_of_bounding_box(points: NCollection_Array1[gp_Pnt]) -> float:
         """
         Compute maximum distance between points in bounding box.
 
@@ -974,7 +967,7 @@ class BSplineAlgorithms:
         return max_distance
 
     @staticmethod
-    def is_closed(points: HArray1_gp_Pnt, c2_continuous: bool = False) -> bool:
+    def is_closed(points: NCollection_HArray1[gp_Pnt], c2_continuous: bool = False) -> bool:
         """
         Check if points form a closed curve.
 
@@ -993,9 +986,9 @@ class BSplineAlgorithms:
         )
 
     @staticmethod
-    def to_array(vector: list[float]) -> HArray1_double:
+    def to_array(vector: list[float]) -> NCollection_HArray1[float]:
         """
-        Convert a Python list to an HArray1_double.
+        Convert a Python list to an NCollection_HArray1[float].
 
         Args:
             vector: List of values
@@ -1003,13 +996,13 @@ class BSplineAlgorithms:
         Returns:
             TColStd_HArray1OfReal handle
         """
-        array = HArray1_double(1, len(vector))
+        array = NCollection_HArray1[float](1, len(vector))
         for i, value in enumerate(vector, 1):
             array.SetValue(i, value)
         return array
 
     @staticmethod
-    def to_array_int(vector: list[int]) -> HArray1_int:
+    def to_array_int(vector: list[int]) -> NCollection_HArray1[int]:
         """
         Convert Python list to TColStd_HArray1OfInteger.
 
@@ -1019,22 +1012,22 @@ class BSplineAlgorithms:
         Returns:
             TColStd_HArray1OfInteger handle
         """
-        array = HArray1_int(1, len(vector))
+        array = NCollection_HArray1[int](1, len(vector))
         for i, value in enumerate(vector, 1):
             array.SetValue(i, value)
         return array
 
     @staticmethod
     def _pnt_array2_get_column(
-        matrix: Array2_gp_Pnt, col_index: int
-    ) -> HArray1_gp_Pnt:
+        matrix: NCollection_Array2[gp_Pnt], col_index: int
+    ) -> NCollection_HArray1[gp_Pnt]:
         """
-        Extracts a column from an Array2_gp_Pnt as an HArray1_gp_Pnt.
+        Extracts a column from an NCollection_Array2[gp_Pnt] as an NCollection_HArray1[gp_Pnt].
         Matches the C++ array2GetColumn helper function.
         """
         lower_row = matrix.LowerRow()
         upper_row = matrix.UpperRow()
-        col_vector = HArray1_gp_Pnt(lower_row, upper_row)
+        col_vector = NCollection_HArray1[gp_Pnt](lower_row, upper_row)
 
         for row_idx in range(lower_row, upper_row + 1):
             col_vector.SetValue(row_idx, matrix.Value(row_idx, col_index))
@@ -1042,15 +1035,15 @@ class BSplineAlgorithms:
 
     @staticmethod
     def _pnt_array2_get_row(
-        matrix: Array2_gp_Pnt, row_index: int
-    ) -> HArray1_gp_Pnt:
+        matrix: NCollection_Array2[gp_Pnt], row_index: int
+    ) -> NCollection_HArray1[gp_Pnt]:
         """
-        Extracts a row from an Array2_gp_Pnt as an HArray1_gp_Pnt.
+        Extracts a row from an NCollection_Array2[gp_Pnt] as an NCollection_HArray1[gp_Pnt].
         Matches the C++ array2GetRow helper function.
         """
         lower_col = matrix.LowerCol()
         upper_col = matrix.UpperCol()
-        row_vector = HArray1_gp_Pnt(lower_col, upper_col)
+        row_vector = NCollection_HArray1[gp_Pnt](lower_col, upper_col)
 
         for col_idx in range(lower_col, upper_col + 1):
             row_vector.SetValue(col_idx, matrix.Value(row_index, col_idx))
@@ -1058,7 +1051,7 @@ class BSplineAlgorithms:
 
     @staticmethod
     def compute_params_bspline_surf(
-        points: Array2_gp_Pnt, alpha: float = 0.5
+        points: NCollection_Array2[gp_Pnt], alpha: float = 0.5
     ) -> tuple[list[float], list[float]]:
         """
         Computes parameters for a B-spline surface in both u and v directions.
@@ -1074,7 +1067,7 @@ class BSplineAlgorithms:
 
         # Iterate over each column (v-index) to compute u-parameters for that "profile"
         for v_idx in range(points.LowerCol(), points.UpperCol() + 1):
-            # Extract the column as a 1D array of points (HArray1_gp_Pnt).
+            # Extract the column as a 1D array of points (NCollection_HArray1[gp_Pnt]).
             points_u_line = BSplineAlgorithms._pnt_array2_get_column(points, v_idx)
 
             # Compute parameters for this 1D array of points
@@ -1097,7 +1090,7 @@ class BSplineAlgorithms:
 
         # Iterate over each row (u-index) to compute v-parameters for that "guide"
         for u_idx in range(points.LowerRow(), points.UpperRow() + 1):
-            # Extract the row as a 1D array of points (HArray1_gp_Pnt).
+            # Extract the row as a 1D array of points (NCollection_HArray1[gp_Pnt]).
             points_v_line = BSplineAlgorithms._pnt_array2_get_row(points, u_idx)
 
             # Compute parameters for this 1D array of points

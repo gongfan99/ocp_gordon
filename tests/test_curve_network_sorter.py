@@ -1,13 +1,9 @@
 
 import numpy as np
 import pytest
-from OCP.Geom import Geom_BSplineCurve
-from OCP.gp import gp_Pnt
-from OCP.collections import (
-    Array1_gp_Pnt as TColgp_Array1OfPnt,
-    Array1_int as TColStd_Array1OfInteger,
-    Array1_double as TColStd_Array1OfReal,
-)
+from nanocct.Geom import Geom_BSplineCurve
+from nanocct.gp import gp_Pnt
+from nanocct.NCollection import NCollection_Array1
 
 # Import the CurveNetworkSorter from the internal module
 from ocp_gordon.internal.curve_network_sorter import CurveNetworkSorter
@@ -20,15 +16,15 @@ def create_linear_bspline_curve(
     """
     Helper to create a simple linear B-spline curve.
     """
-    control_points = TColgp_Array1OfPnt(1, 2)
+    control_points = NCollection_Array1[gp_Pnt](1, 2)
     control_points.SetValue(1, start_point)
     control_points.SetValue(2, end_point)
 
-    knots = TColStd_Array1OfReal(1, 2)
+    knots = NCollection_Array1[float](1, 2)
     knots.SetValue(1, 0.0)
     knots.SetValue(2, 1.0)
 
-    multiplicities = TColStd_Array1OfInteger(1, 2)  # Corrected type
+    multiplicities = NCollection_Array1[int](1, 2)  # Corrected type
     multiplicities.SetValue(1, degree + 1)
     multiplicities.SetValue(2, degree + 1)
 

@@ -3,18 +3,14 @@ from pathlib import Path
 from typing import cast
 
 import numpy as np
-from OCP.Geom import Geom_BSplineCurve, Geom_BSplineSurface
-from OCP.GeomConvert import GeomConvert_CompCurveToBSplineCurve
-from OCP.gp import gp_Pnt
-from OCP.Precision import Precision
-from OCP.collections import (
-    Array1_gp_Pnt,
-    Array1_int,
-    Array1_double,
-)
+from nanocct.Geom import Geom_BSplineCurve, Geom_BSplineSurface
+from nanocct.GeomConvert import GeomConvert_CompCurveToBSplineCurve
+from nanocct.gp import gp_Pnt
+from nanocct.NCollection import NCollection_Array1
+from nanocct.Precision import Precision
 from scipy.optimize import minimize
 
-# This file implements some missing classes/functions for OCP
+# Helpers: a scipy-based BFGS for Python objective functions, B-spline copies and I/O
 
 
 class Standard_Real:
@@ -320,23 +316,23 @@ def load_bsplines_from_object(objs: list):
     for obj in objs:
         # Get poles
         NbPoles = len(obj["poles"])
-        poles = Array1_gp_Pnt(1, NbPoles)
+        poles = NCollection_Array1[gp_Pnt](1, NbPoles)
         for i in range(NbPoles):
             poles.SetValue(i + 1, gp_Pnt(*obj["poles"][i]))
 
         # Get weights
-        weights = Array1_double(1, NbPoles)
+        weights = NCollection_Array1[float](1, NbPoles)
         for i in range(NbPoles):
             weights.SetValue(i + 1, obj["weights"][i])
 
         # Get knots
         NbKnots = len(obj["knots"])
-        knot_array = Array1_double(1, NbKnots)
+        knot_array = NCollection_Array1[float](1, NbKnots)
         for i in range(NbKnots):
             knot_array.SetValue(i + 1, obj["knots"][i])
 
         # Get multiplicities
-        mult_array = Array1_int(1, NbKnots)
+        mult_array = NCollection_Array1[int](1, NbKnots)
         for i in range(NbKnots):
             mult_array.SetValue(i + 1, obj["mults"][i])
 

@@ -7,16 +7,11 @@ for node and knot selection.
 """
 
 import numpy as np
-from OCP.Geom import Geom_BSplineCurve, Geom_TrimmedCurve
-from OCP.GeomConvert import GeomConvert
-from OCP.BSplCLib import BSplCLib
-from OCP.collections import (
-    Array1_gp_Pnt,
-    HArray1_gp_Pnt,
-    Array1_double,
-    Array1_int,
-)
-from OCP.gp import gp_Pnt
+from nanocct.BSplCLib import BSplCLib
+from nanocct.Geom import Geom_BSplineCurve, Geom_TrimmedCurve
+from nanocct.GeomConvert import GeomConvert
+from nanocct.gp import gp_Pnt
+from nanocct.NCollection import NCollection_Array1, NCollection_HArray1
 
 from .bspline_algorithms import BSplineAlgorithms
 
@@ -30,7 +25,7 @@ class PointsToBSplineInterpolation:
     """
     
     def __init__(self,
-                 points: HArray1_gp_Pnt,
+                 points: NCollection_HArray1[gp_Pnt],
                  parameters: list[float] | None = None,
                  max_degree: int = 3,
                  continuous_if_closed: bool = False):
@@ -119,7 +114,7 @@ class PointsToBSplineInterpolation:
         rhs_pnts = np.zeros((n_params, 3)) # (x, y, z)
         
         for i in range(n_params):
-            p = self.m_pnts(i + 1) # OCP arrays are 1-indexed
+            p = self.m_pnts(i + 1) # OCCT arrays are 1-indexed
             rhs_pnts[i, 0] = p.X()
             rhs_pnts[i, 1] = p.Y()
             rhs_pnts[i, 2] = p.Z()
@@ -140,7 +135,7 @@ class PointsToBSplineInterpolation:
         if self.needs_shifting():
             n_ctrl_pnts += 1
         
-        poles = Array1_gp_Pnt(1, n_ctrl_pnts)
+        poles = NCollection_Array1[gp_Pnt](1, n_ctrl_pnts)
         
         # Fill control points from solution
         for i in range(n_params):
@@ -170,8 +165,8 @@ class PointsToBSplineInterpolation:
         occ_knots = BSplineAlgorithms.to_array(knots)
         knotsLen = BSplCLib.KnotsLength_s(occ_knots)
 
-        occ_unique_knots = Array1_double(1, knotsLen)
-        occ_multiplicities = Array1_int(1, knotsLen)
+        occ_unique_knots = NCollection_Array1[float](1, knotsLen)
+        occ_multiplicities = NCollection_Array1[int](1, knotsLen)
         BSplCLib.Knots_s(occ_knots, occ_unique_knots, occ_multiplicities)
 
         # print(f'params={params}')

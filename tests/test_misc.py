@@ -2,10 +2,10 @@ import numpy as np
 import pytest
 import math
 
-from OCP.gp import gp_Pnt, gp_Vec
-from OCP.Geom import Geom_Curve, Geom_BSplineCurve
-from OCP.collections import Array1_gp_Pnt as TColgp_Array1OfPnt
-from OCP.GeomAPI import GeomAPI_PointsToBSpline
+from nanocct.Geom import Geom_BSplineCurve, Geom_Curve
+from nanocct.GeomAPI import GeomAPI_PointsToBSpline
+from nanocct.gp import gp_Pnt, gp_Vec
+from nanocct.NCollection import NCollection_Array1
 
 from ocp_gordon.internal.misc import (
     math_Vector,
@@ -226,9 +226,9 @@ def create_bspline_curve(points: list[gp_Pnt]):
     """
     # Create a regular array
     n_points = len(points)
-    array = TColgp_Array1OfPnt(1, n_points)
+    array = NCollection_Array1[gp_Pnt](1, n_points)
 
-    # Fill the array with points (indexing starts at 1 in OCP)
+    # Fill the array with points (indexing starts at 1 in OCCT)
     for i, point in enumerate(points, 1):
         array.SetValue(i, point)
 

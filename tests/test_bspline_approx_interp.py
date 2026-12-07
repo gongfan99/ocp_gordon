@@ -1,7 +1,7 @@
 import pytest
-from OCP.Geom import Geom_BSplineCurve
-from OCP.collections import Array1_gp_Pnt as TColgp_Array1OfPnt
-from OCP.gp import gp_Pnt
+from nanocct.Geom import Geom_BSplineCurve
+from nanocct.gp import gp_Pnt
+from nanocct.NCollection import NCollection_Array1
 import math
 
 from ocp_gordon.internal.bspline_approx_interp import BSplineApproxInterp
@@ -18,7 +18,7 @@ def assert_list_almost_equal(list1, list2, places=7):
 
 @pytest.fixture
 def simple_points_array():
-    points = TColgp_Array1OfPnt(1, 4)
+    points = NCollection_Array1[gp_Pnt](1, 4)
     points.SetValue(1, gp_Pnt(0, 0, 0))
     points.SetValue(2, gp_Pnt(1, 1, 0))
     points.SetValue(3, gp_Pnt(2, -1, 0))
@@ -28,7 +28,7 @@ def simple_points_array():
 
 @pytest.fixture
 def linear_points_array():
-    points = TColgp_Array1OfPnt(1, 3)
+    points = NCollection_Array1[gp_Pnt](1, 3)
     points.SetValue(1, gp_Pnt(0, 0, 0))
     points.SetValue(2, gp_Pnt(1, 0, 0))
     points.SetValue(3, gp_Pnt(2, 0, 0))
@@ -37,7 +37,7 @@ def linear_points_array():
 
 @pytest.fixture
 def closed_points_array():
-    points = TColgp_Array1OfPnt(1, 5)
+    points = NCollection_Array1[gp_Pnt](1, 5)
     points.SetValue(1, gp_Pnt(0, 0, 0))
     points.SetValue(2, gp_Pnt(1, 0, 0))
     points.SetValue(3, gp_Pnt(1, 1, 0))
@@ -240,7 +240,7 @@ class TestBSplineApproxInterp:
 
     def test_project_on_curve(self, linear_points_array):
         # Create a simple linear B-spline curve
-        poles = TColgp_Array1OfPnt(1, 2)
+        poles = NCollection_Array1[gp_Pnt](1, 2)
         poles.SetValue(1, gp_Pnt(0, 0, 0))
         poles.SetValue(2, gp_Pnt(2, 0, 0))
         knots = BSplineAlgorithms.to_array([0.0, 1.0])

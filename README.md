@@ -1,6 +1,6 @@
-# Gordon Surface Library for CadQuery's OCP
+# Gordon Surface Library for nanocct
 
-This library provides a Python implementation for creating Gordon surfaces, a method for interpolating a network of curves to generate a smooth surface. It is designed to be compatible with CadQuery's OCP and leverages B-spline mathematics.
+This library provides a Python implementation for creating Gordon surfaces, a method for interpolating a network of curves to generate a smooth surface. It is built on nanocct and leverages B-spline mathematics.
 
 The implementation is written entirely in Python and is adapted from the original C++ code in [`occ_gordon`](https://github.com/rainman110/occ_gordon)
 
@@ -10,7 +10,7 @@ It is currently used by [`build123d`](https://github.com/gumyr/build123d), but c
 
 - Gordon surface interpolation from profile and guide curves.
 - Compatibility with B-spline representations.
-- Integration with CadQuery's OCP (OpenCASCADE Python) for geometric primitives.
+- Integration with nanocct (OpenCASCADE Python) for geometric primitives.
 
 ## Installation
 
@@ -22,13 +22,11 @@ pip install ocp_gordon
 
 ## Dependencies
 
-- CadQuery OCP 8.x (`cadquery-ocp-novtk`)
+- nanocct 8.x (`nanocct`)
 - NumPy
 - SciPy
 
-The OCP 8 bindings expose typed arrays through `OCP.collections` (for example,
-`Array1_gp_Pnt`, `Array2_gp_Pnt`, `Array1_double`, and `Array1_int`). Array
-elements are read with `.Value(...)` and written with `SetValue(...)`.
+nanocct exposes OCCT's collection templates as generic classes in `nanocct.NCollection` (for example, `NCollection_Array1[gp_Pnt]`, `NCollection_Array2[gp_Pnt]`, `NCollection_Array1[float]`, and `NCollection_Array1[int]`). Array elements are read with `.Value(...)` and written with `SetValue(...)`.
 
 ## Usage
 
@@ -58,9 +56,9 @@ python -m pytest
 
 ## Notable Difference from C++ Code
 
-- In `intersect_bsplines.py`, the `math_BFGS` method is polyfilled and used in place of `math_FRPR`, as neither `math_BFGS` nor `math_FRPR` is usable in OCP due to the lack of `math_Vector` exposure. The intersect detection algorithm has been improved for both speed and reliability.
+- In `intersect_bsplines.py`, the `math_BFGS` method is polyfilled and used in place of `math_FRPR`, as neither `math_BFGS` nor `math_FRPR` can call an objective function written in Python (nanocct binds no overridable virtuals for `math_MultipleVarFunctionWithGradient`). The intersect detection algorithm has been improved for both speed and reliability.
 - In the `_solve()` function of `bspline_approx_interp.py`, regularization has been added to prevent singular matrix issues, which can occur in cases such as when the input curve is a B-spline derived from a circle.
-- A new file, `misc.py`, has been introduced to implement missing OCP utilities. The primary additions include `clone_bspline` and `math_BFGS`.
+- A new file, `misc.py`, holds helpers: `math_BFGS`, a scipy-based optimizer with its own `math_Vector` / `Standard_Real` stand-ins for the objective function (OCCT's `math_BFGS` cannot call a Python objective), typed copies `clone_bspline` / `clone_bspline_surface`, and B-spline save/load/concatenate utilities.
 - Modified `curve_network_sorter.py`, `bspline_algorithms.py`, and `interpolate_curve_network.py` to allow a single point to be used as either a profile or a guide.
 - The reparameterization process is now skipped if the input profiles and guides are already iso-parametric, improving accuracy and performance for such cases.
 - In `bspline_algorithms.py`, the `GeomConvert_ApproxCurve()` function is utilized for improved representation of conic curves.

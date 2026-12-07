@@ -2,7 +2,7 @@
 Simple example demonstrating Gordon curve interpolation with build123d.
 
 This example shows how to use the Gordon surface interpolation
-functionality with build123d's OCP integration.
+functionality with build123d on nanocct.
 """
 # %%
 from typing import List

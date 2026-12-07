@@ -1,11 +1,8 @@
 import pytest
 import numpy as np
-from OCP.gp import gp_Pnt
-from OCP.collections import (
-    HArray1_gp_Pnt as TColgp_HArray1OfPnt,
-    Array1_gp_Pnt as TColgp_Array1OfPnt,
-)
-from OCP.Geom import Geom_BSplineCurve
+from nanocct.Geom import Geom_BSplineCurve
+from nanocct.gp import gp_Pnt
+from nanocct.NCollection import NCollection_Array1, NCollection_HArray1
 
 from ocp_gordon.internal.points_to_bspline_interpolation import (
     PointsToBSplineInterpolation,
@@ -13,11 +10,11 @@ from ocp_gordon.internal.points_to_bspline_interpolation import (
 
 
 # Helper function to create TColgp_HArray1OfPnt from a list of numpy arrays or gp_Pnt
-def create_occ_points(points_data: list) -> TColgp_HArray1OfPnt:
+def create_occ_points(points_data: list) -> NCollection_HArray1[gp_Pnt]:
     if not points_data:
         raise ValueError("Points data cannot be empty.")
 
-    occ_array = TColgp_Array1OfPnt(1, len(points_data))
+    occ_array = NCollection_Array1[gp_Pnt](1, len(points_data))
     for i, p in enumerate(points_data):
         if isinstance(p, gp_Pnt):
             occ_array.SetValue(i + 1, p)
@@ -29,7 +26,7 @@ def create_occ_points(points_data: list) -> TColgp_HArray1OfPnt:
             raise TypeError(
                 "Unsupported point data type. Must be gp_Pnt or list/tuple/ndarray."
             )
-    return TColgp_HArray1OfPnt(occ_array)
+    return NCollection_HArray1[gp_Pnt](occ_array)
 
 
 class TestPointsToBSplineInterpolation:
