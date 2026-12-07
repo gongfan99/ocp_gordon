@@ -8,7 +8,7 @@
 - Tests: `tests/`
 - Examples: `examples/`
 - Separate C++ reference/source: `src_cpp/`
-- Supported Python: `>=3.12, <3.15`
+- Supported Python: `>=3.12, <3.16`
 - Runtime dependencies: nanocct, NumPy, SciPy
 - Test dependencies: `pytest` (`.[test]`)
 
