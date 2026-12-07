@@ -26,7 +26,8 @@ def convert_bspline_to_edge(curve: Geom_Curve | Geom_BSplineCurve) -> Edge:
 def convert_edge_to_bspline(edge: Edge) -> Geom_BSplineCurve:
     if edge.wrapped is None:
         raise ValueError("Edge cannot be empty")
-    curve = BRep_Tool.Curve_s(edge.wrapped, 0, 1)
+    # nanocct returns the out-parameters: (curve, first, last)
+    curve = BRep_Tool.Curve_s(edge.wrapped)[0]
     return GeomConvert.CurveToBSplineCurve_s(curve)
 
 def convert_bspline_surface_to_face(surface: Geom_BSplineSurface) -> Face:
@@ -76,12 +77,12 @@ class Face_ext(Face):
         for edge in profiles:
             if edge.wrapped is None:
                 raise ValueError("error")
-            ocp_profiles.append(BRep_Tool.Curve_s(edge.wrapped, 0, 1))
+            ocp_profiles.append(BRep_Tool.Curve_s(edge.wrapped)[0])
 
         for edge in guides:
             if edge.wrapped is None:
                 raise ValueError("error")
-            ocp_guides.append(BRep_Tool.Curve_s(edge.wrapped, 0, 1))
+            ocp_guides.append(BRep_Tool.Curve_s(edge.wrapped)[0])
 
         gordon_bspline_surface = interpolate_curve_network(
             ocp_profiles, ocp_guides, tolerance=tolerance
