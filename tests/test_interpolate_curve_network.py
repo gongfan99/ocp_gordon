@@ -2,19 +2,12 @@
 import numpy as np
 import pytest
 
-# Import actual OCP dependencies
-from ocp_gordon._occt import (
-    Array1_double as TColStd_Array1OfReal,
-    Array1_gp_Pnt as TColgp_Array1OfPnt,
-    Array1_int as TColStd_Array1OfInteger,
-    Geom_BSplineCurve,
-    Geom_BSplineSurface,
-    GeomAbs_Shape,
-    GeomAPI_Interpolate,
-    GeomAPI_PointsToBSpline,
-    gp_Pnt,
-    HArray1_gp_Pnt as TColgp_HArray1OfPnt,
-)
+# Import actual nanocct dependencies
+from nanocct.Geom import Geom_BSplineCurve, Geom_BSplineSurface
+from nanocct.GeomAbs import GeomAbs_Shape
+from nanocct.GeomAPI import GeomAPI_Interpolate, GeomAPI_PointsToBSpline
+from nanocct.gp import gp_Pnt
+from nanocct.NCollection import NCollection_Array1, NCollection_HArray1
 
 # Import actual internal dependencies
 from ocp_gordon.internal.interpolate_curve_network import (
@@ -41,7 +34,7 @@ def create_bspline_curve(points: list[gp_Pnt], interpolate=True):
     # Create a regular array
     if interpolate:
         n_points = len(points)
-        array = TColgp_HArray1OfPnt(1, n_points)
+        array = NCollection_HArray1[gp_Pnt](1, n_points)
 
         for i, point in enumerate(points, 1):
             array.SetValue(i, point)
@@ -51,7 +44,7 @@ def create_bspline_curve(points: list[gp_Pnt], interpolate=True):
         return Interpolator.Curve()
     else:
         n_points = len(points)
-        array = TColgp_Array1OfPnt(1, n_points)
+        array = NCollection_Array1[gp_Pnt](1, n_points)
 
         for i, point in enumerate(points, 1):
             array.SetValue(i, point)
@@ -70,7 +63,7 @@ def create_bspline_curve_from_poles(
     num_poles = len(points)
 
     # Control points
-    poles_array = TColgp_Array1OfPnt(1, num_poles)
+    poles_array = NCollection_Array1[gp_Pnt](1, num_poles)
     for i, pnt in enumerate(points, 1):
         poles_array.SetValue(i, pnt)
 
@@ -82,8 +75,8 @@ def create_bspline_curve_from_poles(
         num_internal_knots + 2
     )  # Number of unique knots (including 0 and 1)
 
-    final_knots = TColStd_Array1OfReal(1, num_unique_knots)
-    final_mults = TColStd_Array1OfInteger(1, num_unique_knots)
+    final_knots = NCollection_Array1[float](1, num_unique_knots)
+    final_mults = NCollection_Array1[int](1, num_unique_knots)
 
     # First knot (clamped start)
     final_knots.SetValue(1, 0.0)
@@ -404,7 +397,7 @@ class TestInterpolateCurveNetwork:
 
     # Note: Testing _ensure_c2 without mocks would require a surface with specific
     # knot multiplicities to verify the RemoveUKnot/RemoveVKnot calls, which is
-    # also very complex to set up with real OCP objects.
+    # also very complex to set up with real nanocct objects.
 
 
 @pytest.fixture

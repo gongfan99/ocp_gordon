@@ -8,19 +8,12 @@ using recursive subdivision and optimization methods.
 import math
 
 import pytest
-from ocp_gordon._occt import (
-    Array1_gp_Pnt as TColgp_Array1OfPnt,
-    Geom_BSplineCurve,
-    Geom_Circle,
-    GeomAbs_Shape,
-    GeomAPI_PointsToBSpline,
-    GeomConvert,
-    gp_Ax1,
-    gp_Ax2,
-    gp_Dir,
-    gp_Pnt,
-    gp_Trsf,
-)
+from nanocct.Geom import Geom_BSplineCurve, Geom_Circle
+from nanocct.GeomAbs import GeomAbs_Shape
+from nanocct.GeomAPI import GeomAPI_PointsToBSpline
+from nanocct.GeomConvert import GeomConvert
+from nanocct.gp import gp_Ax1, gp_Ax2, gp_Dir, gp_Pnt, gp_Trsf
+from nanocct.NCollection import NCollection_Array1
 
 # Import the module to test
 from ocp_gordon.internal.intersect_bsplines import (
@@ -46,7 +39,7 @@ def create_bspline_from_points(points):
         Geom_BSplineCurve: B-spline curve through the points
     """
     n_points = len(points)
-    array = TColgp_Array1OfPnt(1, n_points)
+    array = NCollection_Array1[gp_Pnt](1, n_points)
 
     for i, point in enumerate(points, 1):
         if len(point) == 1:

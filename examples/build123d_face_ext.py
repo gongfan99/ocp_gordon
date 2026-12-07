@@ -2,17 +2,12 @@
 # This file extends the class build123d.Face to include gorden_surface()
 
 from build123d import Edge, Face, ShapeList  # type: ignore
-from ocp_gordon._occt import (
-    BRep_Tool,
-    BRepBuilderAPI_MakeEdge,
-    BRepBuilderAPI_MakeFace,
-    Geom_BSplineCurve,
-    Geom_BSplineSurface,
-    Geom_Curve,
-    GeomConvert,
-    Precision,
-    TopoDS_Face,
-)
+from nanocct.BRep import BRep_Tool
+from nanocct.BRepBuilderAPI import BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeFace
+from nanocct.Geom import Geom_BSplineCurve, Geom_BSplineSurface, Geom_Curve
+from nanocct.GeomConvert import GeomConvert
+from nanocct.Precision import Precision
+from nanocct.TopoDS import TopoDS_Face
 
 # Import our Gordon interpolation module
 import sys
@@ -125,7 +120,7 @@ class Face_ext(Face):
     #         ocp_profiles, ocp_guides, tolerance=tolerance
     #     )
 
-    #     # Create a Face from the OCP surface and then wrap it in Face_ext
+    #     # Create a Face from the nanocct surface and then wrap it in Face_ext
     #     temp_face10 = convert_bspline_surface_to_face(interpolator.surface())
     #     temp_face20 = convert_bspline_surface_to_face(interpolator.surface_profiles())
     #     temp_face30 = convert_bspline_surface_to_face(interpolator.surface_guides())

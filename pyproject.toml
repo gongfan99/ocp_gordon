@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ocp_gordon"
-version = "0.3.1+nanocct"
+version = "0.4.0"
 authors = [
   { name="Fan Gong", email="gongfan99@hotmail.com" },
 ]
 description = "A Python library for Gordon Surface interpolation using B-splines."
 readme = "README.md"
-requires-python = ">= 3.11, < 3.15"
+requires-python = ">= 3.12, < 3.15"
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
@@ -18,6 +18,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
+    "nanocct >= 8.0, < 9.0",
     "numpy >= 2, < 3",
     "scipy",
 ]
@@ -40,14 +41,7 @@ Issues = "https://github.com/gongfan99/ocp_gordon/issues"
 Used-by = "https://github.com/gumyr/build123d"
 
 [project.optional-dependencies]
-# tests on one binding each: .[ocp] (with OCP's typing stubs) or .[nanocct]
-ocp = [
-    "cadquery_ocp_novtk >= 8.0, < 9.0",
-    "cadquery-ocp-stubs >= 8.0, < 9.0",
-    "pytest",
-]
-nanocct = [
-    "nanocct >= 8.0, < 9.0",
+test = [
     "pytest",
 ]
 
