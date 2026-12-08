@@ -205,7 +205,7 @@ if __name__ == "__main__":
         )
 
         edge20 = (face10.edges() > Axis.Y)[0]
-        face20 = Face.make_surface_patch([(edge20, face10, ContinuityLevel.C2)])
+        face20 = Face.make_surface_patch([(edge20, face10, ContinuityLevel.C1)])
 
         edge30 = (face10.edges() < Axis.Y)[0]
         face30 = Face.make_surface_patch([(edge30, face10, ContinuityLevel.C0)])
