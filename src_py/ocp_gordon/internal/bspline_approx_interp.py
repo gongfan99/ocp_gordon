@@ -8,14 +8,10 @@ Created: 2019-04-24 Martin Siggel <Martin.Siggel@dlr.de>
 import math
 
 import numpy as np
-from OCP.BSplCLib import BSplCLib  # For KnotSequence
-from OCP.Geom import Geom_BSplineCurve, Geom_Curve
-from OCP.gp import gp_Pnt, gp_Vec
-from OCP.collections import (
-    Array1_gp_Pnt,
-    Array1_int,
-    Array1_double,
-)
+from nanocct.BSplCLib import BSplCLib
+from nanocct.Geom import Geom_BSplineCurve, Geom_Curve
+from nanocct.gp import gp_Pnt, gp_Vec
+from nanocct.NCollection import NCollection_Array1
 
 from .approx_result import ApproxResult
 from .bspline_algorithms import BSplineAlgorithms  # For bspline_basis_mat, scale, etc.
@@ -39,12 +35,12 @@ class BSplineApproxInterp:
 
     def __init__(
         self,
-        points: Array1_gp_Pnt,
+        points: NCollection_Array1[gp_Pnt],
         n_control_points: int,
         degree: int = 3,
         continuous_if_closed: bool = False,
     ):
-        self.m_pnts = Array1_gp_Pnt(1, points.Length())
+        self.m_pnts = NCollection_Array1[gp_Pnt](1, points.Length())
         for i in range(points.Lower(), points.Upper() + 1):
             self.m_pnts.SetValue(i, points(i))
 
@@ -68,7 +64,7 @@ class BSplineApproxInterp:
         if with_kink:
             self.m_index_of_kinks.append(point_index)
 
-    def _max_distance_of_bounding_box(self, points: Array1_gp_Pnt) -> float:
+    def _max_distance_of_bounding_box(self, points: NCollection_Array1[gp_Pnt]) -> float:
         if points.Length() == 0:
             return 0.0
 
@@ -170,12 +166,12 @@ class BSplineApproxInterp:
 
         knots_list, mults_list = self._compute_knots(self.m_ncp, params)
 
-        # Convert to OCP arrays
-        knots_array = Array1_double(1, len(knots_list))
+        # Convert to OCCT arrays
+        knots_array = NCollection_Array1[float](1, len(knots_list))
         for i, k in enumerate(knots_list, 1):
             knots_array.SetValue(i, k)
 
-        mults_array = Array1_int(1, len(mults_list))
+        mults_array = NCollection_Array1[int](1, len(mults_list))
         for i, m in enumerate(mults_list, 1):
             mults_array.SetValue(i, m)
 
@@ -195,11 +191,11 @@ class BSplineApproxInterp:
 
         knots_list, mults_list = self._compute_knots(self.m_ncp, params)
 
-        knots_array = Array1_double(1, len(knots_list))
+        knots_array = NCollection_Array1[float](1, len(knots_list))
         for i, k in enumerate(knots_list, 1):
             knots_array.SetValue(i, k)
 
-        mults_array = Array1_int(1, len(mults_list))
+        mults_array = NCollection_Array1[int](1, len(mults_list))
         for i, m in enumerate(mults_list, 1):
             mults_array.SetValue(i, m)
 
@@ -290,14 +286,14 @@ class BSplineApproxInterp:
         n_ctr_pnts: int,
         contin_cons: int,
         params: list[float],
-        flat_knots: Array1_double,
+        flat_knots: NCollection_Array1[float],
     ) -> np.ndarray:
         continuity_entries = np.zeros((contin_cons, n_ctr_pnts))
 
-        # Need to convert single float to Array1_double for bspline_basis_mat.
-        continuity_params1 = Array1_double(1, 1)
+        # Need to convert single float to NCollection_Array1[float] for bspline_basis_mat.
+        continuity_params1 = NCollection_Array1[float](1, 1)
         continuity_params1.SetValue(1, params[0])
-        continuity_params2 = Array1_double(1, 1)
+        continuity_params2 = NCollection_Array1[float](1, 1)
         continuity_params2.SetValue(1, params[len(params) - 1])
 
         diff1_1 = BSplineAlgorithms.bspline_basis_mat(
@@ -335,12 +331,12 @@ class BSplineApproxInterp:
     def _solve(
         self,
         params: list[float],
-        knots: Array1_double,
-        mults: Array1_int,
+        knots: NCollection_Array1[float],
+        mults: NCollection_Array1[int],
     ) -> ApproxResult:
         # compute flat knots
         n_flat_knots = BSplCLib.KnotSequenceLength_s(mults, self.m_degree, False)
-        flat_knots_array = Array1_double(1, n_flat_knots)
+        flat_knots_array = NCollection_Array1[float](1, n_flat_knots)
         BSplCLib.KnotSequence_s(knots, mults, flat_knots_array)
 
         n_approximated = len(self.m_index_of_approximated)
@@ -380,7 +376,7 @@ class BSplineApproxInterp:
 
         if n_approximated > 0:
             app_params_list = [params[idx] for idx in self.m_index_of_approximated]
-            app_params_array = Array1_double(1, n_approximated)
+            app_params_array = NCollection_Array1[float](1, n_approximated)
             for i, p in enumerate(app_params_list, 1):
                 app_params_array.SetValue(i, p)
 
@@ -406,7 +402,7 @@ class BSplineApproxInterp:
                 interp_params_list = [
                     params[idx] for idx in self.m_index_of_interpolated
                 ]
-                interp_params_array = Array1_double(1, n_interpolated)
+                interp_params_array = NCollection_Array1[float](1, n_interpolated)
                 for i, p in enumerate(interp_params_list, 1):
                     interp_params_array.SetValue(i, p)
 
@@ -442,7 +438,7 @@ class BSplineApproxInterp:
         except np.linalg.LinAlgError:
             raise error("Singular Matrix", ErrorCode.MATH_ERROR)
 
-        poles = Array1_gp_Pnt(1, n_ctr_pnts)
+        poles = NCollection_Array1[gp_Pnt](1, n_ctr_pnts)
         for i in range(n_ctr_pnts):
             pnt = gp_Pnt(cp_full[i][0], cp_full[i][1], cp_full[i][2])
             poles.SetValue(i + 1, pnt)

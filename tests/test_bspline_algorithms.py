@@ -1,7 +1,7 @@
 import math
 
 import pytest
-from OCP.Geom import (
+from nanocct.Geom import (
     Geom_BSplineCurve,
     Geom_BSplineSurface,
     Geom_Circle,
@@ -9,15 +9,14 @@ from OCP.Geom import (
     Geom_Ellipse,
     Geom_TrimmedCurve,
 )
-from OCP.GeomAPI import GeomAPI_ProjectPointOnCurve
-from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
-from OCP.Precision import Precision
-from OCP.collections import (
-    Array1_gp_Pnt as TColgp_Array1OfPnt,
-    Array2_gp_Pnt as TColgp_Array2OfPnt,
-    HArray1_gp_Pnt as TColgp_HArray1OfPnt,
+from nanocct.GeomAPI import GeomAPI_ProjectPointOnCurve
+from nanocct.gp import gp_Ax2, gp_Dir, gp_Pnt
+from nanocct.NCollection import (
+    NCollection_Array1,
+    NCollection_Array2,
+    NCollection_HArray1,
 )
-from OCP.collections import Array1_int as TColStd_Array1OfInteger, Array1_double as TColStd_Array1OfReal
+from nanocct.Precision import Precision
 
 from ocp_gordon.internal.bspline_algorithms import (
     BSplineAlgorithms,
@@ -36,18 +35,18 @@ def assert_list_almost_equal(list1, list2, places=7):
 # first and last values of mults = degree + 1
 @pytest.fixture
 def simple_bspline_curve():
-    poles = TColgp_Array1OfPnt(1, 4)
+    poles = NCollection_Array1[gp_Pnt](1, 4)
     poles.SetValue(1, gp_Pnt(0, 0, 0))
     poles.SetValue(2, gp_Pnt(1, 1, 0))
     poles.SetValue(3, gp_Pnt(2, -1, 0))
     poles.SetValue(4, gp_Pnt(3, 0, 0))
 
-    knots = TColStd_Array1OfReal(1, 3)
+    knots = NCollection_Array1[float](1, 3)
     knots.SetValue(1, 0.0)
     knots.SetValue(2, 0.5)
     knots.SetValue(3, 1.0)
 
-    mults = TColStd_Array1OfInteger(1, 3)
+    mults = NCollection_Array1[int](1, 3)
     mults.SetValue(1, 3)
     mults.SetValue(2, 1)
     mults.SetValue(3, 3)
@@ -86,7 +85,7 @@ def test_linspace_with_breaks():
 
 
 def test_is_u_dir_closed():
-    poles_closed_u = TColgp_Array2OfPnt(1, 2, 1, 2)
+    poles_closed_u = NCollection_Array2[gp_Pnt](1, 2, 1, 2)
     poles_closed_u.SetValue(1, 1, gp_Pnt(0, 0, 0))
     poles_closed_u.SetValue(2, 1, gp_Pnt(0, 1, 0))
     poles_closed_u.SetValue(1, 2, gp_Pnt(1, 0, 0))
@@ -97,7 +96,7 @@ def test_is_u_dir_closed():
 
     assert BSplineAlgorithms.is_u_dir_closed(poles_closed_u, 1e-6)
 
-    poles_not_closed_u = TColgp_Array2OfPnt(1, 2, 1, 2)
+    poles_not_closed_u = NCollection_Array2[gp_Pnt](1, 2, 1, 2)
     poles_not_closed_u.SetValue(1, 1, gp_Pnt(0, 0, 0))
     poles_not_closed_u.SetValue(2, 1, gp_Pnt(0, 1, 0))
     poles_not_closed_u.SetValue(1, 2, gp_Pnt(1, 0, 0))
@@ -106,7 +105,7 @@ def test_is_u_dir_closed():
 
 
 def test_is_v_dir_closed():
-    poles_closed_v = TColgp_Array2OfPnt(1, 2, 1, 2)
+    poles_closed_v = NCollection_Array2[gp_Pnt](1, 2, 1, 2)
     poles_closed_v.SetValue(1, 1, gp_Pnt(0, 0, 0))
     poles_closed_v.SetValue(1, 2, gp_Pnt(1, 0, 0))
     poles_closed_v.SetValue(2, 1, gp_Pnt(0, 1, 0))
@@ -117,7 +116,7 @@ def test_is_v_dir_closed():
 
     assert BSplineAlgorithms.is_v_dir_closed(poles_closed_v, 1e-6)
 
-    poles_not_closed_v = TColgp_Array2OfPnt(1, 2, 1, 2)
+    poles_not_closed_v = NCollection_Array2[gp_Pnt](1, 2, 1, 2)
     poles_not_closed_v.SetValue(1, 1, gp_Pnt(0, 0, 0))
     poles_not_closed_v.SetValue(1, 2, gp_Pnt(1, 0, 0))
     poles_not_closed_v.SetValue(2, 1, gp_Pnt(0, 1, 0))
@@ -126,7 +125,7 @@ def test_is_v_dir_closed():
 
 
 def test_compute_params_bspline_curve():
-    points_h_array = TColgp_HArray1OfPnt(1, 3)
+    points_h_array = NCollection_HArray1[gp_Pnt](1, 3)
     points_h_array.SetValue(1, gp_Pnt(0, 0, 0))
     points_h_array.SetValue(2, gp_Pnt(1, 0, 0))
     points_h_array.SetValue(3, gp_Pnt(2, 0, 0))
@@ -137,7 +136,7 @@ def test_compute_params_bspline_curve():
     assert math.isclose(params[1], 0.5)
     assert math.isclose(params[2], 1.0)
 
-    points_h_array_non_uniform = TColgp_HArray1OfPnt(1, 4)
+    points_h_array_non_uniform = NCollection_HArray1[gp_Pnt](1, 4)
     points_h_array_non_uniform.SetValue(1, gp_Pnt(0, 0, 0))
     points_h_array_non_uniform.SetValue(2, gp_Pnt(1, 0, 0))
     points_h_array_non_uniform.SetValue(3, gp_Pnt(3, 0, 0))
@@ -159,19 +158,19 @@ def test_get_kink_parameters(simple_bspline_curve):
     kinks = BSplineAlgorithms.get_kink_parameters(simple_bspline_curve)
     assert len(kinks) == 0
 
-    poles_kink = TColgp_Array1OfPnt(1, 5)
+    poles_kink = NCollection_Array1[gp_Pnt](1, 5)
     poles_kink.SetValue(1, gp_Pnt(0, 0, 0))
     poles_kink.SetValue(2, gp_Pnt(1, 1, 0))
     poles_kink.SetValue(3, gp_Pnt(1, 0, 0))
     poles_kink.SetValue(4, gp_Pnt(2, 1, 0))
     poles_kink.SetValue(5, gp_Pnt(3, 0, 0))
 
-    knots_kink = TColStd_Array1OfReal(1, 3)
+    knots_kink = NCollection_Array1[float](1, 3)
     knots_kink.SetValue(1, 0.0)
     knots_kink.SetValue(2, 0.5)
     knots_kink.SetValue(3, 1.0)
 
-    mults_kink = TColStd_Array1OfInteger(1, 3)
+    mults_kink = NCollection_Array1[int](1, 3)
     mults_kink.SetValue(1, 3)
     mults_kink.SetValue(2, 2)
     mults_kink.SetValue(3, 3)
@@ -193,16 +192,16 @@ def test_trim_curve(simple_bspline_curve):
 
 def test_match_parameter_range(simple_bspline_curve):
     curve1 = clone_bspline(simple_bspline_curve)
-    curve2_poles = TColgp_Array1OfPnt(1, 4)
+    curve2_poles = NCollection_Array1[gp_Pnt](1, 4)
     curve2_poles.SetValue(1, gp_Pnt(0, 0, 0))
     curve2_poles.SetValue(2, gp_Pnt(1, 1, 0))
     curve2_poles.SetValue(3, gp_Pnt(2, -1, 0))
     curve2_poles.SetValue(4, gp_Pnt(3, 0, 0))
-    curve2_knots = TColStd_Array1OfReal(1, 3)
+    curve2_knots = NCollection_Array1[float](1, 3)
     curve2_knots.SetValue(1, 0.5)
     curve2_knots.SetValue(2, 1.0)
     curve2_knots.SetValue(3, 1.5)
-    curve2_mults = TColStd_Array1OfInteger(1, 3)
+    curve2_mults = NCollection_Array1[int](1, 3)
     curve2_mults.SetValue(1, 3)
     curve2_mults.SetValue(2, 1)
     curve2_mults.SetValue(3, 3)
@@ -222,17 +221,17 @@ def test_match_parameter_range(simple_bspline_curve):
 def test_match_degree(simple_bspline_curve):
     curve1 = clone_bspline(simple_bspline_curve)
 
-    poles_deg3 = TColgp_Array1OfPnt(1, 5)
+    poles_deg3 = NCollection_Array1[gp_Pnt](1, 5)
     poles_deg3.SetValue(1, gp_Pnt(0, 0, 0))
     poles_deg3.SetValue(2, gp_Pnt(1, 1, 0))
     poles_deg3.SetValue(3, gp_Pnt(2, -1, 0))
     poles_deg3.SetValue(4, gp_Pnt(3, 1, 0))
     poles_deg3.SetValue(5, gp_Pnt(4, 0, 0))
-    knots_deg3 = TColStd_Array1OfReal(1, 3)
+    knots_deg3 = NCollection_Array1[float](1, 3)
     knots_deg3.SetValue(1, 0.0)
     knots_deg3.SetValue(2, 0.5)
     knots_deg3.SetValue(3, 1.0)
-    mults_deg3 = TColStd_Array1OfInteger(1, 3)
+    mults_deg3 = NCollection_Array1[int](1, 3)
     mults_deg3.SetValue(1, 4)
     mults_deg3.SetValue(2, 1)
     mults_deg3.SetValue(3, 4)
@@ -330,13 +329,13 @@ def test_scale_single_curve(simple_bspline_curve):
 
 def test_scale_list_of_curves(simple_bspline_curve):
     curve1 = clone_bspline(simple_bspline_curve)
-    curve2_poles = TColgp_Array1OfPnt(1, 2)
+    curve2_poles = NCollection_Array1[gp_Pnt](1, 2)
     curve2_poles.SetValue(1, gp_Pnt(0, 0, 0))
     curve2_poles.SetValue(2, gp_Pnt(10, 0, 0))
-    curve2_knots = TColStd_Array1OfReal(1, 2)
+    curve2_knots = NCollection_Array1[float](1, 2)
     curve2_knots.SetValue(1, 0.0)
     curve2_knots.SetValue(2, 1.0)
-    curve2_mults = TColStd_Array1OfInteger(1, 2)
+    curve2_mults = NCollection_Array1[int](1, 2)
     curve2_mults.SetValue(1, 2)
     curve2_mults.SetValue(2, 2)
     curve2 = Geom_BSplineCurve(curve2_poles, curve2_knots, curve2_mults, 1)
@@ -348,23 +347,23 @@ def test_scale_list_of_curves(simple_bspline_curve):
 
 
 def test_get_kink_parameters_surface():
-    poles_surf = TColgp_Array2OfPnt(1, 2, 1, 2)
+    poles_surf = NCollection_Array2[gp_Pnt](1, 2, 1, 2)
     poles_surf.SetValue(1, 1, gp_Pnt(0, 0, 0))
     poles_surf.SetValue(1, 2, gp_Pnt(1, 0, 0))
     poles_surf.SetValue(2, 1, gp_Pnt(0, 1, 0))
     poles_surf.SetValue(2, 2, gp_Pnt(1, 1, 0))
 
-    knots_u = TColStd_Array1OfReal(1, 2)
+    knots_u = NCollection_Array1[float](1, 2)
     knots_u.SetValue(1, 0.0)
     knots_u.SetValue(2, 1.0)
-    mults_u = TColStd_Array1OfInteger(1, 2)
+    mults_u = NCollection_Array1[int](1, 2)
     mults_u.SetValue(1, 2)
     mults_u.SetValue(2, 2)
 
-    knots_v = TColStd_Array1OfReal(1, 2)
+    knots_v = NCollection_Array1[float](1, 2)
     knots_v.SetValue(1, 0.0)
     knots_v.SetValue(2, 1.0)
-    mults_v = TColStd_Array1OfInteger(1, 2)
+    mults_v = NCollection_Array1[int](1, 2)
     mults_v.SetValue(1, 2)
     mults_v.SetValue(2, 2)
 
@@ -412,7 +411,7 @@ def test_knots_from_curve_parameters_closed_odd_degree():
 
 
 def test_compute_params_bspline_surf():
-    poles_surf = TColgp_Array2OfPnt(1, 3, 1, 3)
+    poles_surf = NCollection_Array2[gp_Pnt](1, 3, 1, 3)
     poles_surf.SetValue(1, 1, gp_Pnt(0, 0, 0))
     poles_surf.SetValue(1, 2, gp_Pnt(1, 0, 0))
     poles_surf.SetValue(1, 3, gp_Pnt(2, 0, 0))

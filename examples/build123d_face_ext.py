@@ -2,12 +2,12 @@
 # This file extends the class build123d.Face to include gorden_surface()
 
 from build123d import Edge, Face, ShapeList  # type: ignore
-from OCP.Geom import Geom_Curve, Geom_BSplineCurve, Geom_BSplineSurface
-from OCP.GeomConvert import GeomConvert
-from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeFace
-from OCP.BRep import BRep_Tool
-from OCP.TopoDS import TopoDS_Face
-from OCP.Precision import Precision
+from nanocct.BRep import BRep_Tool
+from nanocct.BRepBuilderAPI import BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeFace
+from nanocct.Geom import Geom_BSplineCurve, Geom_BSplineSurface, Geom_Curve
+from nanocct.GeomConvert import GeomConvert
+from nanocct.Precision import Precision
+from nanocct.TopoDS import TopoDS_Face
 
 # Import our Gordon interpolation module
 import sys
@@ -26,7 +26,8 @@ def convert_bspline_to_edge(curve: Geom_Curve | Geom_BSplineCurve) -> Edge:
 def convert_edge_to_bspline(edge: Edge) -> Geom_BSplineCurve:
     if edge.wrapped is None:
         raise ValueError("Edge cannot be empty")
-    curve = BRep_Tool.Curve_s(edge.wrapped, 0, 1)
+    # nanocct returns the out-parameters: (curve, first, last)
+    curve = BRep_Tool.Curve_s(edge.wrapped)[0]
     return GeomConvert.CurveToBSplineCurve_s(curve)
 
 def convert_bspline_surface_to_face(surface: Geom_BSplineSurface) -> Face:
@@ -76,12 +77,12 @@ class Face_ext(Face):
         for edge in profiles:
             if edge.wrapped is None:
                 raise ValueError("error")
-            ocp_profiles.append(BRep_Tool.Curve_s(edge.wrapped, 0, 1))
+            ocp_profiles.append(BRep_Tool.Curve_s(edge.wrapped)[0])
 
         for edge in guides:
             if edge.wrapped is None:
                 raise ValueError("error")
-            ocp_guides.append(BRep_Tool.Curve_s(edge.wrapped, 0, 1))
+            ocp_guides.append(BRep_Tool.Curve_s(edge.wrapped)[0])
 
         gordon_bspline_surface = interpolate_curve_network(
             ocp_profiles, ocp_guides, tolerance=tolerance
@@ -120,7 +121,7 @@ class Face_ext(Face):
     #         ocp_profiles, ocp_guides, tolerance=tolerance
     #     )
 
-    #     # Create a Face from the OCP surface and then wrap it in Face_ext
+    #     # Create a Face from the nanocct surface and then wrap it in Face_ext
     #     temp_face10 = convert_bspline_surface_to_face(interpolator.surface())
     #     temp_face20 = convert_bspline_surface_to_face(interpolator.surface_profiles())
     #     temp_face30 = convert_bspline_surface_to_face(interpolator.surface_guides())

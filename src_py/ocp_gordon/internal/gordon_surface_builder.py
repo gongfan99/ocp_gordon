@@ -5,13 +5,9 @@ This module implements the Gordon surface construction algorithm
 that combines skinning surfaces and tensor product surfaces.
 """
 
-from OCP.Geom import Geom_BSplineCurve, Geom_BSplineSurface
-from OCP.gp import gp_Pnt
-from OCP.collections import (
-    Array2_gp_Pnt,
-    Array1_int,
-    Array1_double,
-)
+from nanocct.Geom import Geom_BSplineCurve, Geom_BSplineSurface
+from nanocct.gp import gp_Pnt
+from nanocct.NCollection import NCollection_Array1, NCollection_Array2
 
 from .bspline_algorithms import BSplineAlgorithms, SurfaceDirection
 from .curves_to_surface import CurvesToSurface
@@ -100,7 +96,7 @@ class GordonSurfaceBuilder:
     # Due to circular import issues, these two functions are implemented directly in this file instead of being imported from bspline_algorithms.py
     @staticmethod
     def _points_to_surface_internal(
-        points: Array2_gp_Pnt,
+        points: NCollection_Array2[gp_Pnt],
         u_params: list[float],
         v_params: list[float],
         make_u_closed: bool,
@@ -153,8 +149,8 @@ class GordonSurfaceBuilder:
 
             sorted_knots = sorted(list(all_knots))
 
-            common_knots = Array1_double(1, len(sorted_knots))
-            common_mults = Array1_int(1, len(sorted_knots))
+            common_knots = NCollection_Array1[float](1, len(sorted_knots))
+            common_mults = NCollection_Array1[int](1, len(sorted_knots))
             for idx, knot in enumerate(sorted_knots, 1):
                 max_mult = 0
                 for surf in result_surfaces:
@@ -177,8 +173,8 @@ class GordonSurfaceBuilder:
 
             sorted_knots = sorted(list(all_knots))
 
-            common_knots = Array1_double(1, len(sorted_knots))
-            common_mults = Array1_int(1, len(sorted_knots))
+            common_knots = NCollection_Array1[float](1, len(sorted_knots))
+            common_mults = NCollection_Array1[int](1, len(sorted_knots))
             for idx, knot in enumerate(sorted_knots, 1):
                 max_mult = 0
                 for surf in result_surfaces:
@@ -244,7 +240,7 @@ class GordonSurfaceBuilder:
         # Create intersection points array
         n_u_params = len(intersection_params_spline_u)
         n_v_params = len(intersection_params_spline_v)
-        intersection_points = Array2_gp_Pnt(1, n_u_params, 1, n_v_params)
+        intersection_points = NCollection_Array2[gp_Pnt](1, n_u_params, 1, n_v_params)
 
         # Use splines in u-direction to get intersection points
         for spline_idx in range(len(profiles)):

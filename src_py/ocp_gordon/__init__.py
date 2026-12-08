@@ -1,8 +1,8 @@
 """
-Gordon curve interpolation in Python for CadQuery's OCP.
+Gordon curve interpolation in Python for nanocct.
 
 This module provides Python implementation of the Gordon curve interpolation
-algorithm originally designed for OpenCASCADE, compatible with CadQuery's OCP.
+algorithm originally designed for OpenCASCADE, built on nanocct.
 """
 from importlib.metadata import version, PackageNotFoundError
 from .internal.interpolate_curve_network import interpolate_curve_network, interpolate_curve_network_debug

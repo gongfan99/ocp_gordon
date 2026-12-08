@@ -1,12 +1,8 @@
 import pytest
 
-from OCP.gp import gp_Pnt
-from OCP.collections import (
-    Array1_gp_Pnt as TColgp_Array1OfPnt,
-    Array1_double as TColStd_Array1OfReal,
-    Array1_int as TColStd_Array1OfInteger,
-)
-from OCP.Geom import Geom_BSplineCurve, Geom_BSplineSurface
+from nanocct.Geom import Geom_BSplineCurve, Geom_BSplineSurface
+from nanocct.gp import gp_Pnt
+from nanocct.NCollection import NCollection_Array1
 
 from ocp_gordon.internal.gordon_surface_builder import GordonSurfaceBuilder
 from ocp_gordon.internal.error import error, ErrorCode
@@ -19,7 +15,7 @@ def create_simple_bspline_curve(
     num_poles = len(points)
 
     # Control points
-    poles_array = TColgp_Array1OfPnt(1, num_poles)
+    poles_array = NCollection_Array1[gp_Pnt](1, num_poles)
     for i, pnt in enumerate(points, 1):
         poles_array.SetValue(i, pnt)
 
@@ -53,8 +49,8 @@ def create_simple_bspline_curve(
         num_internal_knots + 2
     )  # Number of unique knots (including 0 and 1)
 
-    final_knots = TColStd_Array1OfReal(1, num_unique_knots)
-    final_mults = TColStd_Array1OfInteger(1, num_unique_knots)
+    final_knots = NCollection_Array1[float](1, num_unique_knots)
+    final_mults = NCollection_Array1[int](1, num_unique_knots)
 
     # First knot (clamped start)
     final_knots.SetValue(1, 0.0)

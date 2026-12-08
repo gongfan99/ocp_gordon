@@ -2,15 +2,15 @@
 
 ## Project
 
-`ocp_gordon` is a Python implementation of Gordon-surface interpolation for CadQuery's OCP/OpenCASCADE geometry types.
+`ocp_gordon` is a Python implementation of Gordon-surface interpolation for nanocct's OpenCASCADE geometry types.
 
 - Python package: `src_py/ocp_gordon/`
 - Tests: `tests/`
 - Examples: `examples/`
 - Separate C++ reference/source: `src_cpp/`
-- Supported Python: `>=3.11, <3.15`
-- Runtime dependencies: `cadquery_ocp_proxy`, NumPy, SciPy
-- Test dependencies: `pytest`, `cadquery_ocp_novtk`
+- Supported Python: `>=3.12, <3.16`
+- Runtime dependencies: nanocct, NumPy, SciPy
+- Test dependencies: `pytest` (`.[test]`)
 
 ## Public API
 
@@ -45,7 +45,7 @@ Important modules include:
 - `curve_network_sorter.py`: network ordering and parameter ordering.
 - `curves_to_surface.py`: compatible-curve skinning.
 - `points_to_bspline_interpolation.py`: point-to-B-spline interpolation.
-- `misc.py`: OCP cloning, optimizer/polyfill helpers, and serialization utilities.
+- `misc.py`: B-spline cloning, optimizer/polyfill helpers, and serialization utilities.
 - `error.py`: project-specific error codes and exception type.
 
 ## Development
@@ -64,10 +64,10 @@ python -m pytest
 
 Keep changes covered by focused unit tests and the full suite. Current tests exercise the public pipeline and internal B-spline, intersection, sorting, skinning, interpolation, and utility code.
 
-## OCP and numerical conventions
+## nanocct and numerical conventions
 
-- OCP 8 typed arrays come from `OCP.collections` (for example, `Array1_gp_Pnt`, `Array2_gp_Pnt`, `Array1_double`, and `Array1_int`); read with `.Value(...)` and write with `SetValue(...)`.
-- Use `clone_bspline` and `clone_bspline_surface` from `misc.py` when copying OCP B-splines.
+- Import OCCT names directly from their nanocct packages (`from nanocct.Geom import Geom_BSplineCurve`). Collections are generic classes from `nanocct.NCollection` (for example, `NCollection_Array1[gp_Pnt]`, `NCollection_Array2[gp_Pnt]`, `NCollection_Array1[float]`, and `NCollection_Array1[int]`); read with `.Value(...)` and write with `SetValue(...)`.
+- Use `clone_bspline` and `clone_bspline_surface` from `misc.py` when copying B-splines.
 - Preserve double-precision numerical behavior and use the existing tolerance/scale helpers rather than introducing unrelated tolerances.
 - Changes to parameterization, knot multiplicity, closure, or intersection logic must be validated against the relevant tests because small errors affect the final surface.
 

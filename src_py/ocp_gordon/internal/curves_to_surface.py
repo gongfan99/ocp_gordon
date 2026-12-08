@@ -6,18 +6,18 @@ a set of compatible B-spline curves.
 """
 
 
-from OCP.Geom import (
+from nanocct.Geom import (
     Geom_BSplineCurve,
     Geom_BSplineSurface,
     Geom_Curve,
     Geom_TrimmedCurve,
 )
-from OCP.GeomConvert import GeomConvert
-from OCP.collections import (
-    Array2_gp_Pnt,
-    HArray1_gp_Pnt,
-    Array1_int,
-    Array1_double,
+from nanocct.GeomConvert import GeomConvert
+from nanocct.gp import gp_Pnt
+from nanocct.NCollection import (
+    NCollection_Array1,
+    NCollection_Array2,
+    NCollection_HArray1,
 )
 
 from .bspline_algorithms import BSplineAlgorithms
@@ -52,7 +52,7 @@ def clamp_bspline(curve: Geom_BSplineCurve):
     # For in-place modification, we need to be careful with handles.
     # Let's assume we can modify the curve object directly or replace it.
     # In Python, modifying the object passed might not update the original if it's a copy.
-    # However, Geom_BSplineCurve is likely a handle-based object in OCP.
+    # However, Geom_BSplineCurve is likely a handle-based object in OCCT.
     # For safety, let's return the new curve and let the caller assign it.
     # If the caller expects in-place modification, this needs adjustment.
     # For now, let's assume the caller will handle assignment.
@@ -170,9 +170,9 @@ class CurvesToSurface:
         num_poles_u = first_curve.NbPoles()
         num_splines = len(self._compatible_splines)
 
-        # Array2_gp_Pnt(RowMin, RowMax, ColMin, ColMax)
+        # NCollection_Array2[gp_Pnt](RowMin, RowMax, ColMin, ColMax)
         # Rows correspond to poles in U direction, Columns correspond to splines (V direction)
-        control_points_matrix = Array2_gp_Pnt(1, num_poles_u, 1, num_splines)
+        control_points_matrix = NCollection_Array2[gp_Pnt](1, num_poles_u, 1, num_splines)
 
         for spline_idx, spline in enumerate(self._compatible_splines, 1):
             for pole_idx in range(1, num_poles_u + 1):
@@ -240,14 +240,14 @@ class CurvesToSurface:
         mults_v = None
 
         # C++ uses Handle(TColgp_HArray2OfPnt) cpSurf;
-        # Python equivalent: a list of lists or a numpy array, then convert to Array2_gp_Pnt.
-        # Or directly use HArray1_gp_Pnt for interpolation points.
-        cp_surf = Array2_gp_Pnt()
+        # Python equivalent: a list of lists or a numpy array, then convert to NCollection_Array2[gp_Pnt].
+        # Or directly use NCollection_HArray1[gp_Pnt] for interpolation points.
+        cp_surf = NCollection_Array2[gp_Pnt]()
         interp_spline = None
 
         # C++ uses Handle(TColgp_HArray1OfPnt) for these interpolation points.
         # This array will hold the poles for a given U index across all V curves.
-        interp_points_v_dir = HArray1_gp_Pnt(1, n_curves)
+        interp_points_v_dir = NCollection_HArray1[gp_Pnt](1, n_curves)
 
         # C++ iterates from cpUIdx = 1 to numControlPointsU
         for cp_u_idx in range(1, num_control_points_u + 1):
@@ -286,23 +286,23 @@ class CurvesToSurface:
                 knots_v_list = []
                 for i in range(1, interp_spline.NbKnots() + 1):
                     knots_v_list.append(interp_spline.Knot(i))
-                knots_v = Array1_double(1, len(knots_v_list))
+                knots_v = NCollection_Array1[float](1, len(knots_v_list))
                 for i, k in enumerate(knots_v_list, 1):
                     knots_v.SetValue(i, k)
 
                 mults_v_list = []
                 for i in range(1, interp_spline.NbKnots() + 1):
                     mults_v_list.append(interp_spline.Multiplicity(i))
-                mults_v = Array1_int(1, len(mults_v_list))
+                mults_v = NCollection_Array1[int](1, len(mults_v_list))
                 for i, m in enumerate(mults_v_list, 1):
                     mults_v.SetValue(i, m)
 
                 # Initialize the surface control points array
                 # C++ uses Handle(TColgp_HArray2OfPnt) cpSurf;
                 # cpSurf = new TColgp_HArray2OfPnt(1, static_cast<Standard_Integer>(numControlPointsU), 1, interpSpline->NbPoles());
-                # Python equivalent: Array2_gp_Pnt(RowMin, RowMax, ColMin, ColMax)
+                # Python equivalent: NCollection_Array2[gp_Pnt](RowMin, RowMax, ColMin, ColMax)
                 # Rows = U direction (num_control_points_u), Cols = V direction (interpSpline.NbPoles())
-                cp_surf = Array2_gp_Pnt(
+                cp_surf = NCollection_Array2[gp_Pnt](
                     1, num_control_points_u, 1, interp_spline.NbPoles()
                 )
 
@@ -322,14 +322,14 @@ class CurvesToSurface:
         knots_u_list = []
         for i in range(1, first_curve.NbKnots() + 1):
             knots_u_list.append(first_curve.Knot(i))
-        knots_u = Array1_double(1, len(knots_u_list))
+        knots_u = NCollection_Array1[float](1, len(knots_u_list))
         for i, k in enumerate(knots_u_list, 1):
             knots_u.SetValue(i, k)
 
         mults_u_list = []
         for i in range(1, first_curve.NbKnots() + 1):
             mults_u_list.append(first_curve.Multiplicity(i))
-        mults_u = Array1_int(1, len(mults_u_list))
+        mults_u = NCollection_Array1[int](1, len(mults_u_list))
         for i, m in enumerate(mults_u_list, 1):
             mults_u.SetValue(i, m)
 
